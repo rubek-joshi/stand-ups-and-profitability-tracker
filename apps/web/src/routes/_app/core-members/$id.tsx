@@ -163,7 +163,12 @@ function CoreMemberDetailPage() {
                       <IconUserOff />
                       Mark left
                     </DropdownMenuItem>
-                  ) : null}
+                  ) : (
+                    <DropdownMenuItem onClick={() => setMarkLeftOpen(true)}>
+                      <IconPencil />
+                      Edit left date
+                    </DropdownMenuItem>
+                  )}
                   {canDelete ? (
                     <DropdownMenuItem
                       variant="destructive"
@@ -445,6 +450,7 @@ function CoreMemberDetailPage() {
         open={markLeftOpen}
         onOpenChange={setMarkLeftOpen}
         personName={member.name}
+        initialDate={member.status === "left" ? member.dateLeft : undefined}
         onConfirm={async (dateLeft) => {
           try {
             await api(`/core-members/${id}/mark-left`, {
@@ -453,7 +459,7 @@ function CoreMemberDetailPage() {
             })
             await load()
           } catch (e) {
-            alert(e instanceof ApiError ? e.message : "Failed to mark left")
+            alert(e instanceof ApiError ? e.message : "Failed to save left date")
             throw e
           }
         }}

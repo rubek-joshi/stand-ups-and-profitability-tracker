@@ -126,8 +126,12 @@ export class CoreMembersService {
     return this.serialize(coreMember);
   }
 
+  /**
+   * Marks a core member as left, or updates the left date of a core member
+   * who has already left.
+   */
   async markLeft(id: string, dto: MarkCoreMemberLeftDto, actorId: string) {
-    await this.getOrThrow(id);
+    const before = await this.getOrThrow(id);
     const coreMember = await this.prismaService.coreMember.update({
       where: { id },
       data: {
@@ -140,7 +144,10 @@ export class CoreMembersService {
       action: AuditAction.CORE_MEMBER_MARKED_LEFT,
       targetType: "CoreMember",
       targetId: coreMember.id,
-      metadata: { after: coreMember },
+      metadata: {
+        before: { status: before.status, dateLeft: before.dateLeft },
+        after: coreMember,
+      },
     });
     return coreMember;
   }

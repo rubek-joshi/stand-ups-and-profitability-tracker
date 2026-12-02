@@ -72,6 +72,7 @@ import { StatusBadge } from "@/components/health-badge"
 import { MailLink, TelLink } from "@/components/contact-link"
 import { useConfirmDialog } from "@/components/confirm-dialog"
 import { DateInput } from "@/components/datetime-picker"
+import { toast } from "@workspace/ui/components/toast"
 import { MarkLeftDialog } from "@/components/mark-left-dialog"
 import { ErrorState, LoadingState } from "@/components/ui-states"
 import {
@@ -404,7 +405,12 @@ function EmployeeDetailPage() {
                     <IconUserOff />
                     Mark left
                   </DropdownMenuItem>
-                ) : null}
+                ) : (
+                  <DropdownMenuItem onClick={() => setMarkLeftOpen(true)}>
+                    <IconPencil />
+                    Edit left date
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   variant="destructive"
                   onClick={async () => {
@@ -946,6 +952,9 @@ function EmployeeDetailPage() {
         open={markLeftOpen}
         onOpenChange={setMarkLeftOpen}
         personName={employee?.name}
+        initialDate={
+          employee?.status === "left" ? employee.dateLeft : undefined
+        }
         onConfirm={async (dateLeft) => {
           try {
             await api(`/employees/${id}/mark-left`, {
@@ -953,8 +962,15 @@ function EmployeeDetailPage() {
               body: { dateLeft },
             })
             await refresh()
+            toast.add({
+              title:
+                employee?.status === "left"
+                  ? "Left date updated"
+                  : "Employee marked as left",
+              type: "success",
+            })
           } catch (e) {
-            alert(e instanceof ApiError ? e.message : "Failed to mark left")
+            alert(e instanceof ApiError ? e.message : "Failed to save left date")
             throw e
           }
         }}

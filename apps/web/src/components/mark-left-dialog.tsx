@@ -10,6 +10,7 @@ import {
 } from "@workspace/ui/components/dialog"
 import { Label } from "@workspace/ui/components/label"
 import { DateInput } from "@/components/datetime-picker"
+import { toDateKey } from "@/lib/dates"
 
 function todayIsoDate() {
   return new Date().toISOString().slice(0, 10)
@@ -19,29 +20,33 @@ export function MarkLeftDialog({
   open,
   onOpenChange,
   personName,
+  initialDate,
   onConfirm,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   personName?: string
+  /** Existing left date (YYYY-MM-DD or ISO). When set, the dialog edits it. */
+  initialDate?: string | null
   onConfirm: (dateLeft: string) => void | Promise<void>
 }) {
+  const isEdit = Boolean(initialDate)
   const [dateLeft, setDateLeft] = React.useState(todayIsoDate)
   const [saving, setSaving] = React.useState(false)
 
   React.useEffect(() => {
-    if (open) setDateLeft(todayIsoDate())
-  }, [open])
+    if (open) setDateLeft(initialDate ? toDateKey(initialDate) : todayIsoDate())
+  }, [open, initialDate])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Mark as left</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit left date" : "Mark as left"}</DialogTitle>
           <DialogDescription>
             {personName
-              ? `Set the last working day for ${personName}.`
-              : "Set the last working day."}
+              ? `${isEdit ? "Update" : "Set"} the last working day for ${personName}.`
+              : `${isEdit ? "Update" : "Set"} the last working day.`}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -74,7 +79,7 @@ export function MarkLeftDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={saving || !dateLeft}>
-              {saving ? "Saving…" : "Mark left"}
+              {saving ? "Saving…" : isEdit ? "Save" : "Mark left"}
             </Button>
           </DialogFooter>
         </form>

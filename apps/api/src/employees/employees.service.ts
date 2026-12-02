@@ -226,8 +226,12 @@ export class EmployeesService {
     return this.serializeEmployee(employee);
   }
 
+  /**
+   * Marks an employee as left, or updates the left date of an employee who
+   * has already left.
+   */
   async markLeft(id: string, dto: MarkLeftDto, actorId: string) {
-    await this.getOrThrow(id);
+    const before = await this.getOrThrow(id);
     const employee = await this.prismaService.employee.update({
       where: { id },
       data: {
@@ -240,7 +244,10 @@ export class EmployeesService {
       action: AuditAction.EMPLOYEE_MARKED_LEFT,
       targetType: "Employee",
       targetId: employee.id,
-      metadata: { after: employee },
+      metadata: {
+        before: { status: before.status, dateLeft: before.dateLeft },
+        after: employee,
+      },
     });
     return employee;
   }
